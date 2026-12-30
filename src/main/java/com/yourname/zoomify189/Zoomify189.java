@@ -26,6 +26,7 @@ public class Zoomify189 {
     private float targetZoom = 1.0F;
     private float scrollDivider = 4.0F;
     private float originalSensitivity = -1.0F;
+    private long lastZoomTime = System.nanoTime();
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
@@ -94,8 +95,15 @@ public class Zoomify189 {
     public void onFOVModify(
             EntityViewRenderEvent.FOVModifier event) {
 
-        currentZoom +=
-                (targetZoom - currentZoom) * 0.2F;
+        long now = System.nanoTime();
+        float seconds = Math.min((now - lastZoomTime) / 1.0E9F, 0.05F);
+        lastZoomTime = now;
+
+        // Higher = smoother and slower, lower = faster
+        float smoothness = 0.12F;
+
+        currentZoom += (targetZoom - currentZoom)
+                * (1.0F - (float) Math.exp(-seconds / smoothness));
 
         if (Math.abs(targetZoom - currentZoom) < 0.005F) {
             currentZoom = targetZoom;
